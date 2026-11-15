@@ -1,23 +1,20 @@
-/* A4: Supplied parser. Students may use it unchanged. */
+/* A4: Supplied bounded parser; rejects embedded NUL and all unknown bytes. */
 #include "maze.h"
-#include <string.h>
-int load_maze(const char *path, struct Maze *maze) {
-    FILE *in=fopen(path,"rb"); if(!in)return 0;
-    struct Maze temp={0}; char line[MAX_SIDE+4]; int starts=0,ends=0,ok=1;
-    while(fgets(line,sizeof line,in)) {
-        size_t n=strlen(line);
-        if(n && line[n-1]=='\n')line[--n]='\0';
-        if(n && line[n-1]=='\r')line[--n]='\0';
-        if(n<1 || n>MAX_SIDE || temp.rows>=MAX_SIDE || (temp.rows && (int)n!=temp.cols)){ok=0;break;}
-        temp.cols=(int)n;
-        for(int c=0;c<(int)n;c++) {
-            char v=line[c];if(v!='#'&&v!='.'&&v!='S'&&v!='E'){ok=0;break;}
-            if(v=='S'){starts++;temp.sr=temp.rows;temp.sc=c;}if(v=='E')ends++;
-            temp.cells[temp.rows][c]=v;
-        }
-        temp.cells[temp.rows][n]='\0';temp.rows++;
-        if(!ok)break;
+static int finish_row(struct Maze *m,int width) {
+    if(width<1 || m->rows>=MAX_SIDE || (m->rows && width!=m->cols))return 0;
+    m->cols=width;m->cells[m->rows][width]='\0';m->rows++;return 1;
+}
+int load_maze(const char *path,struct Maze *maze) {
+    FILE *in=fopen(path,"rb");if(!in)return 0;
+    struct Maze temp={0};int width=0,starts=0,ends=0,ok=1,ch;
+    while((ch=fgetc(in))!=EOF) {
+        if(ch=='\r'){if(fgetc(in)!='\n'){ok=0;break;}ch='\n';}
+        if(ch=='\n') {if(!finish_row(&temp,width)){ok=0;break;}width=0;continue;}
+        if(temp.rows>=MAX_SIDE||width>=MAX_SIDE||(ch!='#'&&ch!='.'&&ch!='S'&&ch!='E')){ok=0;break;}
+        if(ch=='S'){starts++;temp.sr=temp.rows;temp.sc=width;}if(ch=='E')ends++;
+        temp.cells[temp.rows][width++]=(char)ch;
     }
+    if(ok && width && !finish_row(&temp,width))ok=0;
     if(ferror(in))ok=0;
     if(fclose(in)!=0)ok=0;
     if(!ok||temp.rows==0||starts!=1||ends!=1)return 0;
