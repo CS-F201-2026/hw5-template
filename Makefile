@@ -9,7 +9,7 @@ maze_rank: $(OBJ)
 $(OBJ): maze.h
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
-tests/check: tests/check.c tests/student_tests.c maze.h loader.o solver.o ranking.o report.o
+tests/check: tests/check.c tests/student_tests.c tests/cases.h maze.h loader.o solver.o ranking.o report.o
 	$(CC) $(CFLAGS) -I. tests/check.c tests/student_tests.c loader.o solver.o ranking.o report.o $(LDFLAGS) -o $@
 test: maze_rank tests/check
 	./tests/check

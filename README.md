@@ -21,7 +21,7 @@ make test
 make sanitize
 ```
 
-The incomplete starter builds, but `make test` intentionally fails until the required behavior is implemented. Commit sources/tests, not executable files or object files. Public practice checks are not the complete grading suite.
+The incomplete starter builds, but `make test` intentionally fails until the required behavior is implemented. Commit sources/tests, not executable files or object files. The supplied behavioral checker is intended as a thorough pre-submission check; it does not assess style, Git authorship, or prove that the required algorithms were used.
 
 ## Maze files (parser supplied)
 
@@ -110,7 +110,7 @@ Read the contracts; sketch the DFS state and two base/failure paths. First solve
 
 ## Your tests and Git work
 
-Add **at least three original C tests** in tests/student_tests.c, each labeled with the bug it targets. Tests must contain meaningful assertions and not merely repeat the supplied cases. Good choices: a dead-end branch, a cycle, an open border, duplicate path lengths, an all-unsolvable batch, or invalid input integration. You may add fixture files and additional helpers in the test file. `make test` runs both supplied and student helper tests; also run the CLI example manually. A green Actions badge is practice feedback, not a final grade.
+Add **at least three original C tests** in tests/student_tests.c, each labeled with the bug it targets. Tests must contain meaningful assertions and not merely repeat the supplied cases. Good choices: a dead-end branch, a cycle, an open border, duplicate path lengths, an all-unsolvable batch, or invalid input integration. You may add fixture files and additional helpers in the test file. `make test` runs both supplied and student helper tests; also run the CLI example manually. The same supplied behavioral checks run in Actions. Passing them is useful correctness evidence, not a style grade or proof for every possible input.
 
 Make at least two distinct substantive authored commits: one implementing required C functionality and another implementing/correcting C functionality or adding meaningful tests. Template imports, names-only edits, whitespace-only edits, and empty commits do not qualify. Explain your work and list original tests/representative hashes in CONTRIBUTORS.md. Quality and actual diffs matter, not raw line count or commit count.
 
@@ -132,3 +132,23 @@ Style: meaningful names 4, consistent layout/braces 4, decomposition/no mutable 
 The workshop attendance bonus announced in class applies to **HW4**, not HW5.
 
 <!-- A4: AI-assisted instructor assignment and scaffolding. -->
+
+## Pre-submission behavioral checker
+
+Run `make test` from the project root. The supplied C checker runs **85 checks**: direct solver cases, ranking/whole-record tests, report stream checks, complete CLI cases, and your own tests as one group. It covers empty/single helper ranges, duplicate/tied results, solved/unsolved batches, cycles, dead ends, open borders, 20-by-20 grids, missing/faulty input, argument limits, line endings, output formatting and output errors where the platform supports `/dev/full`.
+
+Each check prints PASS or FAIL. The checker continues after failures, prints expected/actual CLI output and exit status where relevant, then exits nonzero if any check fails. A crash or eight-second per-case timeout is a failure. A solver defect can cause many downstream report failures; start with the direct solver checks. Infrastructure is supplied POSIX C; students do not implement process/timeout APIs.
+
+After behavioral checks pass, run `make sanitize` for memory/undefined-behavior checks, review the README/style rubric, inspect your original tests and Git history, then submit the final pushed hash. Do not change supplied checks to make a failure disappear. Passing every provided case is strong evidence about tested behavior, not a mathematical guarantee or the full homework grade.
+
+If you already copied the earlier template, it will not update automatically. The safe update command is:
+
+```sh
+git remote add starter https://github.com/CS-F201-2026/hw5-template.git
+# If starter already exists, verify its URL with git remote -v instead.
+git fetch starter
+git restore --source=starter/main -- Makefile tests/check.c tests/cases.h tests/fixtures
+make test
+```
+
+Commit your work before updating. This replaces supplied testing/build files but preserves your implementation files and `tests/student_tests.c`. If you customized the Makefile or supplied test files, inspect and save those changes before restoring them.
