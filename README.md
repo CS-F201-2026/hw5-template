@@ -82,7 +82,7 @@ Substitute the actual rank, move count, and exact command-line filename. Print t
 
 Validate the argument count, load and solve each maze into a Result, sort the collection, and write the report. Call your helpers rather than duplicating their logic. Store state locally. Read and validate every file before producing stdout, so a later invalid file produces no partial report.
 
-On invalid argument count or any unreadable/invalid maze: print a meaningful diagnostic to stderr, return 1, and leave stdout empty. Exact diagnostic wording is not graded. An output error also returns 1. A valid unsolvable maze is an ordinary result, not a program failure. Successful reporting returns 0, even if all mazes are unsolvable. Reject the whole batch on an invalid file; do not silently skip it. No interactive stdin is used.
+On invalid argument count or any unreadable/invalid maze: print a meaningful diagnostic to stderr, return 1, and leave stdout empty. Exact diagnostic wording is not graded. An output error also returns 1; after reporting, check fflush(stdout) so buffered write failures are detected. A valid unsolvable maze is an ordinary result, not a program failure. Successful reporting returns 0, even if all mazes are unsolvable. Reject the whole batch on an invalid file; do not silently skip it. No interactive stdin is used.
 
 ## Complete example
 
