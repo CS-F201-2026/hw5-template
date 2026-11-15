@@ -1,0 +1,134 @@
+# HW5 — Maze Collection Analyzer
+
+CS F201, Fall 2026. **Solo assignment.** Released Wednesday, November 18; due **Thursday, December 3, 2026**. Expected effort: about 5–8 hours, an estimate rather than a measured completion time.
+
+Solve several small mazes using recursion, then rank their results using your own **insertion sort**. Reuse structures, arrays, file I/O, pointers, helper functions, testing, Make, and Git. No graph library, shortest-path algorithm, recursive sorting, or linked-list implementation is required.
+
+## Get your own repository
+
+Use **Use this template → Create a new repository**, under your own GitHub account, with **Private** visibility. Do not fork: a private copy from the template is the intended workflow. Invite **acmattson3** as a collaborator. Clone your repository, implement and test locally, and push your commits. GitHub authentication works as practiced in class; a public clone alone does not authenticate pushes.
+
+Work individually. Make substantive commits as you progress; keep the template import separate from your own implementation. Fill in CONTRIBUTORS.md despite working solo. Each student submits the repository URL, GitHub username, and **full final commit hash** separately in Canvas. The submitted pushed commit, not a later moving branch, is graded. Check that the instructor has access. Template copies do not automatically receive corrections; course announcements will identify any updates.
+
+## Build and run
+
+Use a C compiler, Make, and Git on Linux/macOS, or WSL/a course Linux machine on Windows. No Python is required.
+
+```sh
+make
+./maze_rank examples/blocked.maze examples/turn.maze examples/short.maze
+make test
+make sanitize
+```
+
+The incomplete starter builds, but `make test` intentionally fails until the required behavior is implemented. Commit sources/tests, not executable files or object files. Public practice checks are not the complete grading suite.
+
+## Maze files (parser supplied)
+
+Pass 1–20 file paths as separate command-line arguments. Quote paths containing spaces. Each file is a rectangular grid, 1–20 rows and 1–20 columns, with exactly one `S` and one `E`:
+
+| Character | Meaning |
+|---|---|
+| `#` | Wall |
+| `.` | Open cell |
+| `S` | Start |
+| `E` | Exit |
+
+Movement is orthogonal, not diagonal. Borders need not be walls. Every row must have the same nonzero width. No dimensions, labels, blank lines, or spaces appear in a maze file. LF and CRLF endings and a missing final newline are accepted. Invalid characters, missing/duplicate endpoints, excessive dimensions, empty or nonrectangular files, and unreadable paths are rejected by supplied `load_maze`. Do not replace that parser unless needed for a documented correction.
+
+The bounded structures in maze.h eliminate dynamic-allocation boilerplate. `Result.name` borrows its argv string; do not free it. Moving an entire Result also moves its maze, path marks, name, original-order number, and counts together.
+
+## Required implementation
+
+### 1. Recursive solver — solver.c (30 points)
+
+Implement `solve_maze` and at least one helper that **calls itself** to explore the grid. An iterative DFS or breadth-first search does not satisfy this requirement. A small loop over the four directions inside the recursive helper is appropriate.
+
+Use this exact DFS order: **up, right, down, left**. At each call:
+
+1. Reject an out-of-bounds, wall, or already-visited cell before dereferencing outside the grid.
+2. Mark the accepted cell visited **before** exploring neighbors, preventing cycles.
+3. At the exit, report success with zero remaining moves.
+4. Otherwise try neighbors in the stated order. Stop at the first success and combine its returned move count with the current step.
+5. If all neighbors fail, report failure.
+
+Create fresh visited state for each solve. Do not unmark visited cells while backtracking; the search asks for one path, not enumeration of every path. Mark a `.` cell as lowercase `o` **only when it belongs to the successful returned path**, not merely because it was visited. Preserve `S`, `E`, and all walls. A successful solve returns 1 and writes the number of **moves/edges**, so adjacent `SE` has length 1. An unsuccessful solve returns 0, sets `*moves = -1`, and leaves maze cells unchanged. The input is a fresh valid maze; repeated calls on an already path-marked maze are not required. The helper performs no I/O.
+
+**This finds the first DFS path, not necessarily the shortest path.** A longer path is correct if it is the first one produced by the required neighbor order. Ranking uses that discovered path’s length. The visited array and recursive arguments make the subproblem/state explicit; do not use mutable global variables.
+
+### 2. Insertion sort — ranking.c (15 points)
+
+Implement `sort_results` with insertion sort, not qsort or a library/container sort. Sort complete structures using these keys:
+
+1. Solved mazes before unsolved mazes.
+2. Among solved mazes, fewer discovered-path moves first.
+3. For equal solved lengths, smaller original `order` first.
+4. Among unsolved mazes, smaller original `order` first.
+
+`order` is the zero-based command-line position assigned before sorting and remains unchanged. Duplicate file arguments are allowed and count as separate input entries. Do not sort by filename, maze area, or unsolved `moves=-1`. Empty helper ranges and one-element ranges are valid even though the CLI requires at least one maze. Preserve every record and all its associated fields.
+
+### 3. Report — report.c (10 points)
+
+Implement `write_report`. For each sorted result, print a summary, then its grid rows, then **one blank line**. Positions start at 1. Summary formats:
+
+```text
+1 SOLVED moves=2 file=examples/short.maze
+2 NO-SOLUTION file=examples/blocked.maze
+```
+
+Substitute the actual rank, move count, and exact command-line filename. Print the path-marked maze for solved entries and original maze for unsolved entries. Write to the supplied FILE pointer, not always stdout. Return 1 on success or 0 if output fails; never close the borrowed stream. No extra banners/prompts. Do not change results while printing.
+
+### 4. Integration — main.c (10 points)
+
+Validate the argument count, load and solve each maze into a Result, sort the collection, and write the report. Call your helpers rather than duplicating their logic. Store state locally. Read and validate every file before producing stdout, so a later invalid file produces no partial report.
+
+On invalid argument count or any unreadable/invalid maze: print a meaningful diagnostic to stderr, return 1, and leave stdout empty. Exact diagnostic wording is not graded. An output error also returns 1. A valid unsolvable maze is an ordinary result, not a program failure. Successful reporting returns 0, even if all mazes are unsolvable. Reject the whole batch on an invalid file; do not silently skip it. No interactive stdin is used.
+
+## Complete example
+
+```sh
+./maze_rank examples/blocked.maze examples/turn.maze examples/short.maze
+```
+
+```text
+1 SOLVED moves=2 file=examples/short.maze
+SoE
+
+2 SOLVED moves=4 file=examples/turn.maze
+So#
+#o#
+#oE
+
+3 NO-SOLUTION file=examples/blocked.maze
+S#E
+
+```
+
+## Suggested development order
+
+Read the contracts; sketch the DFS state and two base/failure paths. First solve `SE`, then a short corridor and an unsolvable maze. Add visited handling before testing cycles. Implement ranking on hand-constructed Result records independently of the solver. Test reporting to a temporary stream. Finally connect the helpers in main and compare the complete example. Commit at each useful milestone. Do not start by writing a large main with all behavior inside it.
+
+## Your tests and Git work
+
+Add **at least three original C tests** in tests/student_tests.c, each labeled with the bug it targets. Tests must contain meaningful assertions and not merely repeat the supplied cases. Good choices: a dead-end branch, a cycle, an open border, duplicate path lengths, an all-unsolvable batch, or invalid input integration. You may add fixture files and additional helpers in the test file. `make test` runs both supplied and student helper tests; also run the CLI example manually. A green Actions badge is practice feedback, not a final grade.
+
+Make at least two distinct substantive authored commits: one implementing required C functionality and another implementing/correcting C functionality or adding meaningful tests. Template imports, names-only edits, whitespace-only edits, and empty commits do not qualify. Explain your work and list original tests/representative hashes in CONTRIBUTORS.md. Quality and actual diffs matter, not raw line count or commit count.
+
+## Rubric (100 points)
+
+| Category | Points |
+|---|---:|
+| Recursive DFS: termination, bounds/visited state, correct path and moves | 30 |
+| Insertion sort and complete-record preservation | 15 |
+| Report formatting, stream use, error handling | 10 |
+| Main integration and invalid-input behavior | 10 |
+| Build and module organization | 5 |
+| Three original meaningful tests | 5 |
+| Substantive Git history and completed contribution record | 5 |
+| Style and design | 20 |
+
+Style: meaningful names 4, consistent layout/braces 4, decomposition/no mutable globals 6, accurate helper contracts/state/ownership comments 6. No Preconditions comment is required for main. Correct documented extensions are accepted when required behavior and interfaces remain available. Additional functionality is not required. A failed practice test is not an automatic zero; grading includes independent tests and source review, with partial credit by category. No credit for unchanged starter work. AI assistance must be disclosed under the course’s existing A0–A5 policy.
+
+The workshop attendance bonus announced in class applies to **HW4**, not HW5.
+
+<!-- A4: AI-assisted instructor assignment and scaffolding. -->

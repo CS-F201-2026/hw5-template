@@ -1,0 +1,4 @@
+*.o
+maze_rank
+tests/check
+*.core
