@@ -12,7 +12,7 @@ Work individually. Make substantive commits as you progress; keep the template i
 
 ## Build and run
 
-Use a C compiler, Make, and Git on Linux/macOS, or WSL/a course Linux machine on Windows. No Python is required.
+Use a C compiler, Make, and Git on Linux/macOS, or native Windows GCC/Make (see Windows setup below). No Python is required.
 
 ```sh
 make
@@ -137,7 +137,7 @@ The workshop attendance bonus announced in class applies to **HW4**, not HW5.
 
 Run `make test` from the project root. The supplied C checker runs **85 checks**: direct solver cases, ranking/whole-record tests, report stream checks, complete CLI cases, and your own tests as one group. It covers empty/single helper ranges, duplicate/tied results, solved/unsolved batches, cycles, dead ends, open borders, 20-by-20 grids, missing/faulty input, argument limits, line endings, output formatting and output errors where the platform supports `/dev/full`.
 
-Each check prints PASS or FAIL. The checker continues after failures, prints expected/actual CLI output and exit status where relevant, then exits nonzero if any check fails. A crash or eight-second per-case timeout is a failure. A solver defect can cause many downstream report failures; start with the direct solver checks. Infrastructure is supplied POSIX C; students do not implement process/timeout APIs.
+Each check prints PASS or FAIL. The checker continues after failures, prints expected/actual CLI output and exit status where relevant, then exits nonzero if any check fails. A crash or eight-second per-case timeout is a failure. A solver defect can cause many downstream report failures; start with the direct solver checks. Infrastructure is supplied platform-specific C; students do not implement process/timeout APIs.
 
 After behavioral checks pass, run `make sanitize` for memory/undefined-behavior checks, review the README/style rubric, inspect your original tests and Git history, then submit the final pushed hash. Do not change supplied checks to make a failure disappear. Passing every provided case is strong evidence about tested behavior, not a mathematical guarantee or the full homework grade.
 
@@ -152,3 +152,33 @@ make test
 ```
 
 Commit your work before updating. This replaces supplied testing/build files but preserves your implementation files and `tests/student_tests.c`. If you customized the Makefile or supplied test files, inspect and save those changes before restoring them.
+
+## Native Windows support
+
+**Linux/WSL is not required.** The supplied checker supports native Windows GCC (MinGW-w64/UCRT64) and GNU Make, in addition to Linux/macOS. `sys/wait.h` is no longer a Windows dependency. Windows builds use `.exe` files, Windows process creation and eight-second timeouts, and normalize console line endings. Linux-only `/dev/full` checks are skipped on Windows; the other checks run normally.
+
+If GCC and Make already work, keep using them. From PowerShell or Command Prompt in the project directory:
+
+```text
+make clean
+make test
+.\maze_rank.exe examples\short.maze
+```
+
+If your GNU Make command is named `mingw32-make`, substitute that name for `make`. Git Bash can also invoke Make. The native Windows Makefile uses cmd.exe for its recipes and cleanup. Microsoft's MSVC compiler is not the supported compiler for this Makefile.
+
+For a fresh toolchain, MSYS2 UCRT64 is a supported option (a Windows toolchain, not a Linux installation). In its UCRT64 terminal install:
+
+```sh
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc make git
+```
+
+Then use `make test` in that terminal. Sanitizers are optional on Windows: `make sanitize` explains this instead of trying unsupported flags. Use the Linux memory-check job in GitHub Actions for sanitizer feedback; the workflow now also has a native Windows test job.
+
+If you already copied the template, commit your work, fetch `starter/main` as described above, then update only the supplied files:
+
+```sh
+git restore --source=starter/main -- Makefile tests/check.c tests/process.h tests/cases.h tests/fixtures .github/workflows/check.yml .gitignore
+```
+
+This preserves `solver.c`, `ranking.c`, `report.c`, `main.c`, and `tests/student_tests.c`. Save any custom changes to supplied files before restoring them. Do not copy missing system headers into your project.
