@@ -8,7 +8,7 @@ Solve several small mazes using recursion, then rank their results using your ow
 
 Use **Use this template → Create a new repository**, under your own GitHub account, with **Private** visibility. Do not fork: a private copy from the template is the intended workflow. Invite **acmattson3** as a collaborator. Clone your repository, implement and test locally, and push your commits. GitHub authentication works as practiced in class; a public clone alone does not authenticate pushes.
 
-Work individually. Make substantive commits as you progress; keep the template import separate from your own implementation. Fill in CONTRIBUTORS.md despite working solo. Each student submits the repository URL, GitHub username, and **full final commit hash** separately in Canvas. The submitted pushed commit, not a later moving branch, is graded. Check that the instructor has access. Template copies do not automatically receive corrections; course announcements will identify any updates.
+Work individually. Make substantive commits as you progress; keep the template import separate from your own implementation. Each student submits the repository URL, GitHub username, and **full final commit hash** separately in Canvas. The submitted pushed commit, not a later moving branch, is graded. Check that the instructor has access. Template copies do not automatically receive corrections; course announcements will identify any updates.
 
 ## Build and run
 
@@ -112,7 +112,7 @@ Read the contracts; sketch the DFS state and two base/failure paths. First solve
 
 Add **at least three original C tests** in tests/student_tests.c, each labeled with the bug it targets. Tests must contain meaningful assertions and not merely repeat the supplied cases. Good choices: a dead-end branch, a cycle, an open border, duplicate path lengths, an all-unsolvable batch, or invalid input integration. You may add fixture files and additional helpers in the test file. `make test` runs both supplied and student helper tests; also run the CLI example manually. The same supplied behavioral checks run in Actions. Passing them is useful correctness evidence, not a style grade or proof for every possible input.
 
-Make at least two distinct substantive authored commits: one implementing required C functionality and another implementing/correcting C functionality or adding meaningful tests. Template imports, names-only edits, whitespace-only edits, and empty commits do not qualify. Explain your work and list original tests/representative hashes in CONTRIBUTORS.md. Quality and actual diffs matter, not raw line count or commit count.
+Make at least two distinct substantive authored commits: one implementing required C functionality and another implementing/correcting C functionality or adding meaningful tests. Template imports, names-only edits, whitespace-only edits, and empty commits do not qualify. Quality and actual diffs matter, not raw line count or commit count.
 
 ## Rubric (100 points)
 
@@ -124,7 +124,7 @@ Make at least two distinct substantive authored commits: one implementing requir
 | Main integration and invalid-input behavior | 10 |
 | Build and module organization | 5 |
 | Three original meaningful tests | 5 |
-| Substantive Git history and completed contribution record | 5 |
+| Substantive Git history | 5 |
 | Style and design | 20 |
 
 Style: meaningful names 4, consistent layout/braces 4, decomposition/no mutable globals 6, accurate helper contracts/state/ownership comments 6. No Preconditions comment is required for main. Correct documented extensions are accepted when required behavior and interfaces remain available. Additional functionality is not required. A failed practice test is not an automatic zero; grading includes independent tests and source review, with partial credit by category. No credit for unchanged starter work. AI assistance must be disclosed under the course’s existing A0–A5 policy.
